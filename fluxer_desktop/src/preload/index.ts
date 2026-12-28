@@ -115,6 +115,10 @@ import {
 } from '@fluxer/desktop_ipc/src/RestartRequiredContract';
 import {ZOOM_PREBOOT_MIRROR_STORAGE_KEY} from '@fluxer/desktop_ipc/src/StorageContract';
 import {
+	STREAM_POINTER_OVERLAY_CHANNELS,
+	type StreamPointerOverlayUpdate,
+} from '@fluxer/desktop_ipc/src/StreamPointerOverlayContract';
+import {
 	VOICE_ENGINE_V2_HARDWARE_ENCODER_IPC_CHANNEL,
 	type VoiceEngineV2BridgeHardwareEncoderApi,
 } from '@fluxer/voice_engine_v2/bridge';
@@ -762,6 +766,9 @@ const api: ElectronAPI = {
 	},
 	setDisplayMediaPortalPreference: (preference: DisplayMediaPortalSurfacePreference): Promise<void> =>
 		ipcRenderer.invoke('set-display-media-portal-preference', preference),
+	updateStreamPointerOverlay: (update: StreamPointerOverlayUpdate | null): void => {
+		ipcRenderer.send(STREAM_POINTER_OVERLAY_CHANNELS.update, update);
+	},
 	showNotification: (options: NotificationOptions): Promise<NotificationResult> =>
 		ipcRenderer.invoke('show-notification', options),
 	shouldPlayNotificationSound: (purpose?: 'call-ring'): Promise<boolean> =>

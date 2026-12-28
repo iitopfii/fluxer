@@ -31,6 +31,16 @@ pub struct SetRunValueOptions {
     pub command: Option<String>,
 }
 
+#[napi(object)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WindowFrameBounds {
+    pub x: i32,
+    pub y: i32,
+    pub width: i32,
+    pub height: i32,
+    pub maximized: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ShortcutOptions {
     lnk_path: String,
@@ -98,6 +108,18 @@ pub fn get_current_user_run_value(name: String) -> Result<AsyncTask<GetRunValueT
 #[napi(js_name = "getUserNotificationState")]
 pub fn get_user_notification_state() -> Result<String> {
     platform::get_user_notification_state()
+}
+
+#[cfg(target_os = "windows")]
+#[napi(js_name = "getWindowFrameBounds")]
+pub fn get_window_frame_bounds(handle: u32) -> Option<WindowFrameBounds> {
+    platform::get_window_frame_bounds(handle)
+}
+
+#[cfg(target_os = "windows")]
+#[napi(js_name = "isWindowExcludedFromCapture")]
+pub fn is_window_excluded_from_capture(handle: u32) -> bool {
+    platform::is_window_excluded_from_capture(handle)
 }
 
 impl Task for CreateShortcutTask {
@@ -185,12 +207,15 @@ fn require_non_empty(value: Option<String>, property: &'static str) -> Result<St
 
 #[cfg(target_os = "windows")]
 mod platform {
-    use super::ShortcutOptions;
+    use super::{ShortcutOptions, WindowFrameBounds};
     use napi::bindgen_prelude::{Error, Result, Status};
     use std::ffi::c_void;
     use std::mem::ManuallyDrop;
     use windows::Win32::Foundation::{
-        ERROR_FILE_NOT_FOUND, ERROR_SUCCESS, PROPERTYKEY, WIN32_ERROR,
+        ERROR_FILE_NOT_FOUND, ERROR_SUCCESS, HWND, PROPERTYKEY, RECT, WIN32_ERROR,
+    };
+    use windows::Win32::Graphics::Dwm::{
+        DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DWMWINDOWATTRIBUTE, DwmGetWindowAttribute,
     };
     use windows::Win32::System::Com::StructuredStorage::{
         PROPVARIANT, PROPVARIANT_0, PROPVARIANT_0_0, PROPVARIANT_0_0_0,
@@ -209,6 +234,10 @@ mod platform {
         IShellLinkW, QUNS_ACCEPTS_NOTIFICATIONS, QUNS_APP, QUNS_BUSY, QUNS_NOT_PRESENT,
         QUNS_PRESENTATION_MODE, QUNS_QUIET_TIME, QUNS_RUNNING_D3D_FULL_SCREEN,
         SHQueryUserNotificationState, ShellLink,
+    };
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetWindowDisplayAffinity, IsIconic, IsWindow, IsWindowVisible, IsZoomed,
+        WDA_EXCLUDEFROMCAPTURE,
     };
     use windows::core::{GUID, Interface, PCWSTR, PWSTR};
 
@@ -236,6 +265,52 @@ mod platform {
             _ => "unknown",
         };
         Ok(label.to_string())
+    }
+
+    fn window_attribute<T: Default>(window: HWND, attribute: DWMWINDOWATTRIBUTE) -> Option<T> {
+        let mut value = T::default();
+        unsafe {
+            DwmGetWindowAttribute(
+                window,
+                attribute,
+                (&raw mut value).cast::<c_void>(),
+                size_of::<T>() as u32,
+            )
+        }
+        .ok()?;
+        Some(value)
+    }
+
+    fn window_from_handle(handle: u32) -> HWND {
+        HWND(handle as i32 as isize as *mut c_void)
+    }
+
+    pub(super) fn is_window_excluded_from_capture(handle: u32) -> bool {
+        let mut affinity = 0;
+        unsafe { GetWindowDisplayAffinity(window_from_handle(handle), &mut affinity) }.is_ok()
+            && affinity == WDA_EXCLUDEFROMCAPTURE.0
+    }
+
+    pub(super) fn get_window_frame_bounds(handle: u32) -> Option<WindowFrameBounds> {
+        let window = window_from_handle(handle);
+        let shown = unsafe {
+            IsWindow(Some(window)).as_bool()
+                && IsWindowVisible(window).as_bool()
+                && !IsIconic(window).as_bool()
+        };
+        if !shown
+            || window_attribute::<u32>(window, DWMWA_CLOAKED).is_some_and(|cloaked| cloaked != 0)
+        {
+            return None;
+        }
+        let frame = window_attribute::<RECT>(window, DWMWA_EXTENDED_FRAME_BOUNDS)?;
+        Some(WindowFrameBounds {
+            x: frame.left,
+            y: frame.top,
+            width: frame.right - frame.left,
+            height: frame.bottom - frame.top,
+            maximized: unsafe { IsZoomed(window) }.as_bool(),
+        })
     }
 
     pub(super) fn create_shortcut(opts: &ShortcutOptions) -> Result<()> {

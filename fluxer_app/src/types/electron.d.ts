@@ -70,6 +70,7 @@ import type {DesktopRuntimeConfigAPI} from '@fluxer/desktop_ipc/src/LocalAppRunt
 import type {DesktopModuleAPI, DesktopUpdateAPI} from '@fluxer/desktop_ipc/src/ModuleContract';
 import type {OtherPlatformTemplateAPI} from '@fluxer/desktop_ipc/src/OtherPlatformTemplateContract';
 import type {DesktopStorageAPI} from '@fluxer/desktop_ipc/src/StorageContract';
+import type {StreamPointerOverlayUpdate} from '@fluxer/desktop_ipc/src/StreamPointerOverlayContract';
 import type {VoiceEngineV2BridgeHardwareEncoderApi} from '@fluxer/voice_engine_v2/bridge';
 import type {AuthenticationResponseJSON, RegistrationResponseJSON} from '@simplewebauthn/browser';
 
@@ -286,6 +287,7 @@ export interface ElectronAPI {
 	onDisplayMediaPortalEmpty?(callback: (requestId: string) => void): () => void;
 	selectDisplayMediaSource(requestId: string, sourceId: string | null, withAudio: boolean): void;
 	setDisplayMediaPortalPreference?(preference: DisplayMediaPortalSurfacePreference): Promise<void>;
+	updateStreamPointerOverlay?(update: StreamPointerOverlayUpdate | null): void;
 	getDesktopInfo(): Promise<DesktopInfo>;
 	getGpuInfo?(): Promise<GpuInfo>;
 	getAppMetrics?(): Promise<AppMetricsSnapshot>;

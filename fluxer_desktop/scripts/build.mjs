@@ -1009,6 +1009,7 @@ async function buildPreload() {
 		esbuild.build(preloadBuildOptions('rail.ts', 'rail.cjs')),
 		esbuild.build(preloadBuildOptions('strip.ts', 'strip.cjs')),
 		esbuild.build(preloadBuildOptions('overlay.ts', 'overlay.cjs')),
+		esbuild.build(preloadBuildOptions('stream-pointer-overlay.ts', 'stream-pointer-overlay.cjs')),
 	]);
 	console.log('Preload script build complete.');
 }

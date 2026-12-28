@@ -122,6 +122,7 @@ import {type NativeModulePreflightResult, runNativeModulePreflight} from '@elect
 import {isPrivilegedRendererDocumentSender} from '@electron/main/PrivilegedRendererDocuments';
 import {settleShutdownCleanups} from '@electron/main/ShutdownCleanup';
 import {cleanupLinuxChromiumSpellcheckDictionaries} from '@electron/main/Spellcheck';
+import {registerStreamPointerOverlayHandlers} from '@electron/main/StreamPointerOverlayWindow';
 import {isTabsModeRequested, recordTabsStartFailure, resolveTabsMode} from '@electron/main/TabsMode';
 import {registerUpdater} from '@electron/main/Updater';
 import {
@@ -834,6 +835,11 @@ export async function startMainApp(
 			runStartupPhase('display-media-handlers', registerDisplayMediaHandlers);
 		} catch (error: unknown) {
 			log.error('[Init] Failed to register display media handlers:', error);
+		}
+		try {
+			runStartupPhase('stream-pointer-overlay-handlers', registerStreamPointerOverlayHandlers);
+		} catch (error: unknown) {
+			log.error('[Init] Failed to register stream pointer overlay handlers:', error);
 		}
 		try {
 			runStartupPhase('virtmic-handlers', registerVirtmicHandlers);

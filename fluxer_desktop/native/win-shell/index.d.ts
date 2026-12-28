@@ -25,6 +25,18 @@ export declare function deleteCurrentUserRunValue(name: string): Promise<void>;
 
 export declare function getCurrentUserRunValue(name: string): Promise<string | null>;
 
+export interface WindowFrameBounds {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+	maximized: boolean;
+}
+
 export declare function getUserNotificationState(): string;
+
+export declare function getWindowFrameBounds(handle: number): WindowFrameBounds | null;
+
+export declare function isWindowExcludedFromCapture(handle: number): boolean;
 
 export declare const loadError: Error | null;

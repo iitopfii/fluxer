@@ -61,5 +61,7 @@ module.exports = {
 	deleteCurrentUserRunValue: binding ? binding.deleteCurrentUserRunValue : null,
 	getCurrentUserRunValue: binding ? binding.getCurrentUserRunValue : null,
 	getUserNotificationState: binding ? binding.getUserNotificationState : null,
+	getWindowFrameBounds: binding ? binding.getWindowFrameBounds : null,
+	isWindowExcludedFromCapture: binding ? binding.isWindowExcludedFromCapture : null,
 	loadError,
 };

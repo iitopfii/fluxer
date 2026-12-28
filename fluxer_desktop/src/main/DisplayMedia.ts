@@ -7,6 +7,7 @@ import {
 	normalizeDesktopSourceTypes,
 } from '@electron/main/DisplayMediaValidation';
 import {isWaylandSession} from '@electron/main/LinuxSession';
+import {rememberSelectedDisplaySource} from '@electron/main/StreamPointerOverlayWindow';
 import {isActiveTabContents, isForegroundTabContents} from '@electron/main/TabsViewLookup';
 import {startWindowsScreenCaptureGuardForSource} from '@electron/main/WindowsScreenCaptureGuard';
 import {reuseWindowsCaptureItemsForSource} from '@electron/main/WindowsWindowCaptureItemReuse';
@@ -480,6 +481,7 @@ export function registerDisplayMediaHandlers(): void {
 				});
 				startWindowsScreenCaptureGuardForSource(selectedSource, event.sender);
 				reuseWindowsCaptureItemsForSource(selectedSource);
+				rememberSelectedDisplaySource(event.sender, selectedSource);
 				const streams: Electron.Streams = {
 					video: selectedSource,
 				};

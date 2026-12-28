@@ -7,6 +7,10 @@ import {isNonSfuRoom} from '@app/features/voice/engine/fluxer_voice/FluxerVoiceR
 import {fluxerVoiceRoomEndNotice} from '@app/features/voice/engine/fluxer_voice/FluxerVoiceRoomRegistry';
 import ScreenShareCodecNegotiation from '@app/features/voice/engine/ScreenShareCodecNegotiation';
 import ScreenSharePublicationMigration from '@app/features/voice/engine/ScreenSharePublicationMigration';
+import {
+	bindStreamPointerDesktopOverlay,
+	disposeStreamPointerDesktopOverlay,
+} from '@app/features/voice/engine/StreamPointerDesktopOverlay';
 import StreamPointers from '@app/features/voice/engine/StreamPointers';
 import {getEffectiveAudioState} from '@app/features/voice/engine/VoiceEffectiveAudioState';
 import {noteLocalVoiceActivity} from '@app/features/voice/engine/VoiceIdleActivityBridge';
@@ -257,18 +261,21 @@ export function bindRoomEvents(
 		if (screenShareNegotiationBound) return;
 		if (isNonSfuRoom(room)) {
 			StreamPointers.dispose();
+			disposeStreamPointerDesktopOverlay();
 			return;
 		}
 		screenShareNegotiationBound = true;
 		bindCodecNegotiation();
 		bindScreenShareMigration();
 		StreamPointers.bind(room);
+		bindStreamPointerDesktopOverlay(room, {guildId, channelId});
 	};
 	const unbindScreenShareNegotiation = (): void => {
 		screenShareNegotiationBound = false;
 		unbindCodecNegotiation();
 		unbindScreenShareMigration();
 		StreamPointers.dispose();
+		disposeStreamPointerDesktopOverlay();
 	};
 	const monitorDecodeHealth = (track: RemoteTrack, pub: RemoteTrackPublication): void => {
 		if (pub.source !== Track.Source.ScreenShare || pub.kind !== Track.Kind.Video) return;

@@ -69,6 +69,7 @@ import type {DesktopKnownInstanceStorageAPI} from '@fluxer/desktop_ipc/src/Known
 import type {DesktopModuleAPI, DesktopUpdateAPI} from '@fluxer/desktop_ipc/src/ModuleContract';
 import type {OtherPlatformTemplateAPI} from '@fluxer/desktop_ipc/src/OtherPlatformTemplateContract';
 import type {DesktopStorageAPI} from '@fluxer/desktop_ipc/src/StorageContract';
+import type {StreamPointerOverlayUpdate} from '@fluxer/desktop_ipc/src/StreamPointerOverlayContract';
 import type {VoiceEngineV2BridgeHardwareEncoderApi} from '@fluxer/voice_engine_v2/bridge';
 import type {
 	AuthenticationResponseJSON,
@@ -449,6 +450,7 @@ export interface ElectronAPI {
 	onDisplayMediaPortalEmpty?: (callback: (requestId: string) => void) => () => void;
 	selectDisplayMediaSource: (requestId: string, sourceId: string | null, withAudio: boolean) => void;
 	setDisplayMediaPortalPreference: (preference: DisplayMediaPortalSurfacePreference) => Promise<void>;
+	updateStreamPointerOverlay: (update: StreamPointerOverlayUpdate | null) => void;
 	getAppMetrics?: () => Promise<AppMetricsSnapshot>;
 	capabilities: DesktopCapabilityManifest;
 	tabs: DesktopTabsAPI;
