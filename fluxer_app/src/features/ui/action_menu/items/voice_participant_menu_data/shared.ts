@@ -137,6 +137,11 @@ export const TURN_OFF_STREAM_DESCRIPTOR = msg({
 	message: 'Turn off stream',
 	comment: 'Voice menu action that ends the current user screen share.',
 });
+export const ALLOW_VIEWER_POINTERS_DESCRIPTOR = msg({
+	message: 'Let viewers point on my stream',
+	comment:
+		"Checkbox in the current user's screen share menu. When on, people watching can show their cursor on top of the stream.",
+});
 export const SHOW_MY_SCREEN_SHARE_DESCRIPTOR = msg({
 	message: 'Show my screen share',
 	comment: 'Voice display preference checkbox that controls whether the current user sees their own screen share tile.',

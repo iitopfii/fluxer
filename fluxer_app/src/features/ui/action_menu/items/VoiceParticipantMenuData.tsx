@@ -163,6 +163,7 @@ import SoundboardPrefs from '@app/features/voice/state/SoundboardPrefs';
 import {isSoundboardEnabled} from '@app/features/voice/state/SoundboardSwitch';
 import StageOptimisticRoles from '@app/features/voice/state/StageOptimisticRoles';
 import StreamAudioPrefs from '@app/features/voice/state/StreamAudioPrefs';
+import StreamPointerPrefs from '@app/features/voice/state/StreamPointerPrefs';
 import VoiceCallLayout from '@app/features/voice/state/VoiceCallLayout';
 import VoiceSettings from '@app/features/voice/state/VoiceSettings';
 import * as CallUtils from '@app/features/voice/utils/CallUtils';
@@ -349,6 +350,7 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 	const deviceMicrophone = VoiceStateCommands.getSelfMicrophoneState(connectionId ?? null);
 	const currentMicrophone = VoiceStateCommands.getSelfMicrophoneState(currentConnectionId);
 	const showMyOwnScreenShare = VoiceSettings.showMyOwnScreenShare;
+	const allowViewerPointers = StreamPointerPrefs.allowViewerPointers;
 	const showNonVideoParticipants = VoiceSettings.showNonVideoParticipants;
 	const pauseOwnScreenSharePreviewOnUnfocus = VoiceSettings.pauseOwnScreenSharePreviewOnUnfocus;
 	const showConnectionVolumeControls = VoiceSettings.showConnectionVolumeControls;
@@ -552,6 +554,7 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 				streamVolumeMax: remoteVolumeMax,
 				isStreamMuted,
 				showMyOwnScreenShare,
+				allowViewerPointers,
 				pauseOwnScreenSharePreviewOnUnfocus,
 				onClose,
 			});
@@ -1637,6 +1640,7 @@ export function useVoiceParticipantMenuData(options: VoiceParticipantMenuDataOpt
 		currentMicrophone.muted,
 		currentMicrophone.locked,
 		showMyOwnScreenShare,
+		allowViewerPointers,
 		showNonVideoParticipants,
 		pauseOwnScreenSharePreviewOnUnfocus,
 		showConnectionVolumeControls,

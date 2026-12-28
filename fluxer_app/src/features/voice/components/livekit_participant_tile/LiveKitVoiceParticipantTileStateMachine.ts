@@ -47,6 +47,7 @@ export interface VoiceParticipantTileControlPillSignals {
 	showSpectatorPill: boolean;
 	showGroupHiddenPill: boolean;
 	showDeviceCollapseControl: boolean;
+	showStreamPointerControl: boolean;
 }
 
 export interface VoiceParticipantTileCameraActiveSignals {
@@ -178,7 +179,8 @@ export function shouldShowTileControlPill(signals: VoiceParticipantTileControlPi
 		signals.showStreamAudioControls ||
 		signals.showSpectatorPill ||
 		signals.showGroupHiddenPill ||
-		signals.showDeviceCollapseControl
+		signals.showDeviceCollapseControl ||
+		signals.showStreamPointerControl
 	);
 }
 

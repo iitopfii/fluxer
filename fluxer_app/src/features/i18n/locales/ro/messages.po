@@ -24273,6 +24273,11 @@ msgstr "Permite comunității să se automodereze"
 msgid "Let the member hear others in this community again"
 msgstr "A permis membrului să îi audă din nou pe ceilalți în această comunitate"
 
+#. Checkbox in the current user's screen share menu. When on, people watching can show their cursor on top of the stream.
+#: src/features/ui/action_menu/items/voice_participant_menu_data/shared.ts
+msgid "Let viewers point on my stream"
+msgstr ""
+
 #. Description for the Linux direct input device access switch while it is on, on a desktop that can also run system-wide shortcuts itself (KDE, GNOME, Hyprland). {productName} is the app name.
 #: src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx
 msgid "Lets {productName} read your keyboard directly. Turn this off to set up keybinds through your desktop instead."
@@ -31862,6 +31867,11 @@ msgstr "Te rugăm să aștepți un moment și să încerci să ștergi din nou."
 #: src/features/emoji/components/emojis/EmojiListItem.tsx
 msgid "Please wait a moment and try renaming again."
 msgstr "Te rugăm să aștepți un moment și să încerci să redenumești din nou."
+
+#. Tooltip of the button on a watched stream that shows the viewer's cursor to the streamer and the other viewers.
+#: src/features/voice/components/voice_participant_tile/shared.ts
+msgid "Point on this stream"
+msgstr ""
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -40781,6 +40791,11 @@ msgstr "Oprește-l pe Neko din urmărirea cursorului, dar îl poți trage în co
 #: src/features/devtools/components/DeveloperOptionsToggleGroups.ts
 msgid "Stop patching Node.prototype insertBefore and removeChild. The app will crash again when a page translator re-parents text nodes React still holds."
 msgstr "Oprește patch-urile pentru Node.prototype insertBefore și removeChild. Aplicația se va bloca din nou când un traducător de pagină schimbă părintele unor noduri de text pe care React încă le deține."
+
+#. Tooltip of the active button on a watched stream that stops showing the viewer's cursor to others.
+#: src/features/voice/components/voice_participant_tile/shared.ts
+msgid "Stop pointing"
+msgstr ""
 
 #. Button or menu item that ends the preview of a community the person has not joined and leaves it.
 #: src/features/guild/components/visits/GuildPreviewNagbar.tsx

@@ -212,6 +212,11 @@
 	flex-shrink: 0;
 }
 
+.streamPointerSlotActive,
+.streamPointerSlotActive.streamPointerSlotActive:hover {
+	background: var(--brand-primary);
+}
+
 .streamAudioSlotMuted {
 	color: var(--status-danger);
 }

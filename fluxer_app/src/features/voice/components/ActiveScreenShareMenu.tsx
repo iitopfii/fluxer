@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {Logger} from '@app/features/platform/utils/AppLogger';
+import {CheckboxItem} from '@app/features/ui/action_menu/ContextMenu';
+import {ALLOW_VIEWER_POINTERS_DESCRIPTOR} from '@app/features/ui/action_menu/items/voice_participant_menu_data/shared';
 import {MenuGroup} from '@app/features/ui/action_menu/MenuGroup';
 import {MenuItem} from '@app/features/ui/action_menu/MenuItem';
 import {
@@ -11,7 +13,10 @@ import {
 import {LazyStreamSettingsMenuContent} from '@app/features/voice/components/LazyVoiceComponents';
 import type {ScreenSharePickerTab} from '@app/features/voice/components/modals/ScreenSharePickerModal';
 import {PRIVACY_CODE_DESCRIPTOR} from '@app/features/voice/e2ee/DAVEVerificationMessages';
+import {useStoreVersion} from '@app/features/voice/engine/Store';
+import StreamPointers from '@app/features/voice/engine/StreamPointers';
 import VoiceRuntime from '@app/features/voice/engine/VoiceRuntime';
+import StreamPointerPrefs from '@app/features/voice/state/StreamPointerPrefs';
 import type {DisplayShareEnvironment} from '@app/features/voice/utils/ScreenShareEnvironment';
 import {isScreenShareRollbackIncompleteError} from '@app/features/voice/utils/ScreenShareRollbackIncompleteError';
 import {handleScreenShareError} from '@app/features/voice/utils/ScreenShareUtils';
@@ -78,6 +83,21 @@ const ActiveScreenSharePrivacyCodeItem = observer(function ActiveScreenSharePriv
 	);
 });
 
+const ActiveScreenShareViewerPointersItem = observer(function ActiveScreenShareViewerPointersItem() {
+	const {i18n} = useLingui();
+	useStoreVersion(StreamPointers);
+	if (!StreamPointers.isAvailable()) return null;
+	return (
+		<CheckboxItem
+			checked={StreamPointerPrefs.allowViewerPointers}
+			onCheckedChange={StreamPointerPrefs.setAllowViewerPointers}
+			data-flx="voice.active-screen-share-menu.allow-viewer-pointers"
+		>
+			{i18n._(ALLOW_VIEWER_POINTERS_DESCRIPTOR)}
+		</CheckboxItem>
+	);
+});
+
 export const ActiveScreenShareMenu: React.FC<ActiveScreenShareMenuProps> = ({
 	onClose,
 	displayShareEnvironment,
@@ -136,6 +156,7 @@ export const ActiveScreenShareMenu: React.FC<ActiveScreenShareMenuProps> = ({
 					iconClassName={iconClassName}
 					data-flx="voice.active-screen-share-menu.active-screen-share-privacy-code-item"
 				/>
+				<ActiveScreenShareViewerPointersItem data-flx="voice.active-screen-share-menu.active-screen-share-viewer-pointers-item" />
 				{!isWeb && (
 					<LazyStreamSettingsMenuContent
 						applyToLiveStream

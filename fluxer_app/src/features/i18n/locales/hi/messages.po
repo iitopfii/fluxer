@@ -24273,6 +24273,11 @@ msgstr "कम्युनिटी को खुद मॉडरेट कर�
 msgid "Let the member hear others in this community again"
 msgstr "सदस्य को इस कम्युनिटी में फिर से दूसरों को सुनने दिया"
 
+#. Checkbox in the current user's screen share menu. When on, people watching can show their cursor on top of the stream.
+#: src/features/ui/action_menu/items/voice_participant_menu_data/shared.ts
+msgid "Let viewers point on my stream"
+msgstr ""
+
 #. Description for the Linux direct input device access switch while it is on, on a desktop that can also run system-wide shortcuts itself (KDE, GNOME, Hyprland). {productName} is the app name.
 #: src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx
 msgid "Lets {productName} read your keyboard directly. Turn this off to set up keybinds through your desktop instead."
@@ -31862,6 +31867,11 @@ msgstr "कृपया कुछ देर रुकें और फिर स
 #: src/features/emoji/components/emojis/EmojiListItem.tsx
 msgid "Please wait a moment and try renaming again."
 msgstr "कृपया कुछ देर रुकें और फिर से नाम बदलने की कोशिश करें।"
+
+#. Tooltip of the button on a watched stream that shows the viewer's cursor to the streamer and the other viewers.
+#: src/features/voice/components/voice_participant_tile/shared.ts
+msgid "Point on this stream"
+msgstr ""
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -40781,6 +40791,11 @@ msgstr "नेको को आपके कर्सर का पीछा क
 #: src/features/devtools/components/DeveloperOptionsToggleGroups.ts
 msgid "Stop patching Node.prototype insertBefore and removeChild. The app will crash again when a page translator re-parents text nodes React still holds."
 msgstr "Node.prototype insertBefore और removeChild को पैच करना बंद करें। जब कोई पेज ट्रांसलेटर उन टेक्स्ट नोड्स को फिर से पैरेंट करेगा जिन्हें React अभी भी होल्ड करता है, तो ऐप फिर से क्रैश हो जाएगा।"
+
+#. Tooltip of the active button on a watched stream that stops showing the viewer's cursor to others.
+#: src/features/voice/components/voice_participant_tile/shared.ts
+msgid "Stop pointing"
+msgstr ""
 
 #. Button or menu item that ends the preview of a community the person has not joined and leaves it.
 #: src/features/guild/components/visits/GuildPreviewNagbar.tsx

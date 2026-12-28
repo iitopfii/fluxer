@@ -36,6 +36,7 @@ import {
 	isVoiceMeshRoom,
 } from '@app/features/voice/engine/mesh/VoiceMeshRoom';
 import {Store} from '@app/features/voice/engine/Store';
+import StreamPointers from '@app/features/voice/engine/StreamPointers';
 import type {VoiceAudibleInput} from '@app/features/voice/engine/VoiceAudible';
 import {VoiceAudibleDeadline} from '@app/features/voice/engine/VoiceAudibleDeadline';
 import {VoiceCallPriorityHold} from '@app/features/voice/engine/VoiceCallPower';
@@ -1838,6 +1839,7 @@ class VoiceEngineV2AppConnectionHostAdapter extends Store {
 	}
 
 	private endRoom(room: Room): void {
+		StreamPointers.release(room);
 		try {
 			room.removeAllListeners();
 			room.disconnect();

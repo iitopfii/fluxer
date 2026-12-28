@@ -24273,6 +24273,11 @@ msgstr "커뮤니티가 자율적으로 운영되도록 허용"
 msgid "Let the member hear others in this community again"
 msgstr "이 커뮤니티에서 멤버가 다른 사람들의 소리를 다시 들을 수 있도록 허용했습니다"
 
+#. Checkbox in the current user's screen share menu. When on, people watching can show their cursor on top of the stream.
+#: src/features/ui/action_menu/items/voice_participant_menu_data/shared.ts
+msgid "Let viewers point on my stream"
+msgstr ""
+
 #. Description for the Linux direct input device access switch while it is on, on a desktop that can also run system-wide shortcuts itself (KDE, GNOME, Hyprland). {productName} is the app name.
 #: src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx
 msgid "Lets {productName} read your keyboard directly. Turn this off to set up keybinds through your desktop instead."
@@ -31862,6 +31867,11 @@ msgstr "잠시 후 다시 삭제해 주세요."
 #: src/features/emoji/components/emojis/EmojiListItem.tsx
 msgid "Please wait a moment and try renaming again."
 msgstr "잠시 후 다시 이름을 변경해 주세요."
+
+#. Tooltip of the button on a watched stream that shows the viewer's cursor to the streamer and the other viewers.
+#: src/features/voice/components/voice_participant_tile/shared.ts
+msgid "Point on this stream"
+msgstr ""
 
 #. Country name. EU member state in the illegal-content report country dropdown.
 #: src/features/moderation/components/report/OptionDescriptors.ts
@@ -40781,6 +40791,11 @@ msgstr "네코가 커서를 따라다니지 않도록 하면서도 드래그와 
 #: src/features/devtools/components/DeveloperOptionsToggleGroups.ts
 msgid "Stop patching Node.prototype insertBefore and removeChild. The app will crash again when a page translator re-parents text nodes React still holds."
 msgstr "Node.prototype insertBefore 및 removeChild 패치를 중지합니다. 페이지 번역기가 React에서 아직 참조 중인 텍스트 노드를 다른 부모로 옮기면 앱이 다시 충돌합니다."
+
+#. Tooltip of the active button on a watched stream that stops showing the viewer's cursor to others.
+#: src/features/voice/components/voice_participant_tile/shared.ts
+msgid "Stop pointing"
+msgstr ""
 
 #. Button or menu item that ends the preview of a community the person has not joined and leaves it.
 #: src/features/guild/components/visits/GuildPreviewNagbar.tsx

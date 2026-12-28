@@ -74,6 +74,7 @@ import {
 import LastFrameSnapshotCache from '@app/features/voice/components/voice_participant_tile/LastFrameSnapshotCache';
 import {ScreenSharePlaceholder} from '@app/features/voice/components/voice_participant_tile/ScreenSharePlaceholder';
 import {screenShareVideoSubscriptionRecoveryCoordinator} from '@app/features/voice/components/voice_participant_tile/ScreenShareVideoSubscriptionRecovery';
+import {StreamPointerOverlay} from '@app/features/voice/components/voice_participant_tile/StreamPointerOverlay';
 import {
 	CAMERA_BUFFERING_DESCRIPTOR,
 	CAMERA_HIDDEN_DESCRIPTOR,
@@ -89,6 +90,8 @@ import {
 	PREVIEW_PAUSED_TO_SAVE_RESOURCES_DESCRIPTOR,
 	SHARE_NOT_UPDATING_DESCRIPTOR,
 	SHOW_CAMERA_DESCRIPTOR,
+	START_STREAM_POINTING_DESCRIPTOR,
+	STOP_STREAM_POINTING_DESCRIPTOR,
 	STREAM_BUFFERING_DESCRIPTOR,
 	STREAM_ENDED_DESCRIPTOR,
 	TILE_AVATAR_BASE,
@@ -107,6 +110,7 @@ import {WatchStreamOverlay} from '@app/features/voice/components/voice_participa
 import MediaEngine, {useMediaEngineVersion, useVoiceEngineV2Model} from '@app/features/voice/engine/MediaEngineFacade';
 import ScreenSharePublicationMigration from '@app/features/voice/engine/ScreenSharePublicationMigration';
 import {useStoreVersion} from '@app/features/voice/engine/Store';
+import StreamPointers from '@app/features/voice/engine/StreamPointers';
 import {
 	selectVoiceMediaGraphDeferredStopKeys,
 	selectVoiceMediaGraphFailure,
@@ -159,6 +163,7 @@ import {plural} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
 import {isTrackReference, useParticipantTile, VideoTrack} from '@livekit/components-react';
 import {
+	CursorClickIcon,
 	DesktopIcon,
 	DeviceMobileIcon,
 	DotsThreeIcon,
@@ -676,6 +681,20 @@ const VoiceParticipantTileInner = observer(function VoiceParticipantTileInner({
 			presentation,
 		});
 	const showTileSpectatorPill = !isFocusPresentationTile && isScreenShare && viewerUsers.length > 0;
+	useStoreVersion(StreamPointers, isScreenShare);
+	const canPointOnStream = isScreenShare && !isOwnScreenShare && isWatching && StreamPointers.canPointAt(identity);
+	const isPointingOnStream = canPointOnStream && StreamPointers.isPointingAt(identity);
+	const showStreamPointerControl = canPointOnStream && hasVideo && !isFocusedPlaceholderTile;
+	const streamPointerLabel = i18n._(
+		isPointingOnStream ? STOP_STREAM_POINTING_DESCRIPTOR : START_STREAM_POINTING_DESCRIPTOR,
+	);
+	const handleStreamPointerToggle = (event: React.SyntheticEvent): void => {
+		event.stopPropagation();
+		StreamPointers.setPointingAt(identity, !isPointingOnStream);
+	};
+	useEffect(() => {
+		if (isScreenShare && !isOwnScreenShare && !isWatching) StreamPointers.setPointingAt(identity, false);
+	}, [identity, isOwnScreenShare, isScreenShare, isWatching]);
 	const showTileControlPill =
 		showParticipantMetadata &&
 		shouldShowTileControlPill({
@@ -684,6 +703,7 @@ const VoiceParticipantTileInner = observer(function VoiceParticipantTileInner({
 			showSpectatorPill: showTileSpectatorPill,
 			showGroupHiddenPill: isGridTile && groupHiddenCount > 0,
 			showDeviceCollapseControl,
+			showStreamPointerControl,
 		});
 	const viewerStreamCount = graphViewerStreamKeys.length;
 	const addStreamTooltipText = i18n._(ADD_STREAM_TOOLTIP_DESCRIPTOR, {count: viewerStreamCount});
@@ -1045,6 +1065,17 @@ const VoiceParticipantTileInner = observer(function VoiceParticipantTileInner({
 					tabIndex={isInsideTilePopout ? undefined : 0}
 				>
 					{mediaNode}
+					{isScreenShare && !isFocusedPlaceholderTile && (isOwnScreenShare || (isWatching && hasVideo)) && (
+						<StreamPointerOverlay
+							owner={identity}
+							videoRef={videoRef}
+							mediaKey={`${publication?.trackSid ?? ''}:${hasVideo}:${shouldHideOwnScreenShareVideo}`}
+							guildId={guildId}
+							channelId={channelId}
+							active={isPointingOnStream && showParticipantMetadata}
+							data-flx="voice.voice-participant-tile.voice-participant-tile-inner.stream-pointer-overlay"
+						/>
+					)}
 					{isScreenShareBuffering &&
 						!isFocusedPlaceholderTile &&
 						screenShareBufferingPresentation === 'last-frame' &&
@@ -1269,7 +1300,8 @@ const VoiceParticipantTileInner = observer(function VoiceParticipantTileInner({
 						<div
 							className={clsx(
 								voiceCallStyles.tileControlPill,
-								(showTileSpectatorPill || isInsideTilePopout) && voiceCallStyles.tileControlPillPersistent,
+								(showTileSpectatorPill || isInsideTilePopout || isPointingOnStream) &&
+									voiceCallStyles.tileControlPillPersistent,
 							)}
 							data-flx="voice.voice-participant-tile.voice-participant-tile-inner.tile-control-pill"
 						>
@@ -1293,6 +1325,42 @@ const VoiceParticipantTileInner = observer(function VoiceParticipantTileInner({
 										data-flx="voice.voice-participant-tile.voice-participant-tile-inner.stream-audio-volume-control"
 									/>
 								</div>
+							)}
+							{showStreamPointerControl && (
+								<Tooltip
+									text={streamPointerLabel}
+									position="top"
+									data-flx="voice.voice-participant-tile.voice-participant-tile-inner.stream-pointer-tooltip"
+								>
+									<FocusRing
+										offset={-2}
+										data-flx="voice.voice-participant-tile.voice-participant-tile-inner.stream-pointer-focus-ring"
+									>
+										<div
+											role="button"
+											tabIndex={0}
+											className={clsx(
+												voiceCallStyles.tileControlPillSlot,
+												isPointingOnStream && styles.streamPointerSlotActive,
+											)}
+											onClick={handleStreamPointerToggle}
+											onKeyDown={(event) => {
+												if (!isKeyboardActivationKey(event.key)) return;
+												event.preventDefault();
+												handleStreamPointerToggle(event);
+											}}
+											aria-label={streamPointerLabel}
+											aria-pressed={isPointingOnStream}
+											data-flx="voice.voice-participant-tile.voice-participant-tile-inner.stream-pointer-toggle"
+										>
+											<CursorClickIcon
+												weight="fill"
+												className={styles.tilePillIcon}
+												data-flx="voice.voice-participant-tile.voice-participant-tile-inner.stream-pointer-icon"
+											/>
+										</div>
+									</FocusRing>
+								</Tooltip>
 							)}
 							{showDeviceCollapseControl && (
 								<Tooltip

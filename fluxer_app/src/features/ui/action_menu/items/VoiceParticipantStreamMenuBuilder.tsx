@@ -14,6 +14,7 @@ import {
 } from '@app/features/ui/action_menu/ContextMenuIcons';
 import type {VoiceParticipantMenuScreenShareSource} from '@app/features/ui/action_menu/items/VoiceParticipantMenuTypes';
 import {
+	ALLOW_VIEWER_POINTERS_DESCRIPTOR,
 	CHANGE_STREAM_DESCRIPTOR,
 	HIDE_STREAM_TILE_DESCRIPTOR,
 	MUTE_PLAYBACK_DESCRIPTOR,
@@ -46,6 +47,7 @@ import {changeActiveScreenShare, stopActiveScreenShare} from '@app/features/voic
 import {openScreenSharePreviewPrivacyModal} from '@app/features/voice/components/LazyVoiceComponents';
 import {COPY_STATS_JSON_DESCRIPTOR} from '@app/features/voice/components/StatsForNerdsCopyDescriptors';
 import {PRIVACY_CODE_DESCRIPTOR} from '@app/features/voice/e2ee/DAVEVerificationMessages';
+import StreamPointers from '@app/features/voice/engine/StreamPointers';
 import VoiceRuntime from '@app/features/voice/engine/VoiceRuntime';
 import {VoiceTrackSource} from '@app/features/voice/engine/VoiceTrackSource';
 import ActiveScreenShareSource from '@app/features/voice/state/ActiveScreenShareSource';
@@ -53,6 +55,7 @@ import CallMediaPrefs from '@app/features/voice/state/CallMediaPrefs';
 import {isFluxerVoiceSwitchOn} from '@app/features/voice/state/FluxerVoiceSwitch';
 import PopoutWindowManager, {isVoicePopoutSupported} from '@app/features/voice/state/PopoutWindowManager';
 import StreamAudioPrefs from '@app/features/voice/state/StreamAudioPrefs';
+import StreamPointerPrefs from '@app/features/voice/state/StreamPointerPrefs';
 import VoiceCallLayout from '@app/features/voice/state/VoiceCallLayout';
 import VoiceSettings from '@app/features/voice/state/VoiceSettings';
 import {isScreenShareRollbackIncompleteError} from '@app/features/voice/utils/ScreenShareRollbackIncompleteError';
@@ -81,6 +84,7 @@ interface VoiceParticipantStreamMenuBuilderOptions {
 	streamVolumeMax: number;
 	isStreamMuted: boolean;
 	showMyOwnScreenShare: boolean;
+	allowViewerPointers: boolean;
 	pauseOwnScreenSharePreviewOnUnfocus: boolean;
 	onClose: () => void;
 }
@@ -322,6 +326,17 @@ export function buildVoiceParticipantStreamMenu(
 	const changeAction = buildOwnStreamChangeAction(options);
 	if (changeAction) stateActions.push(changeAction);
 	const groups: Array<MenuGroupType> = [{items: stateActions}];
+	if (options.source.state.kind === 'own' && StreamPointers.isAvailable()) {
+		groups.push({
+			items: [
+				{
+					label: options.i18n._(ALLOW_VIEWER_POINTERS_DESCRIPTOR),
+					checked: options.allowViewerPointers,
+					onChange: StreamPointerPrefs.setAllowViewerPointers,
+				},
+			],
+		});
+	}
 	const audioActions = buildStreamAudioActions(options);
 	if (audioActions.length > 0) groups.push({items: audioActions});
 	const viewActions = [

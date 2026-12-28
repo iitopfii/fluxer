@@ -84,6 +84,15 @@ export const YOUR_STREAM_IS_STILL_LIVE_DESCRIPTOR = msg({
 	comment:
 		'Subtitle under the preview-paused overlay reassuring the user that the screen share is still live for others.',
 });
+export const START_STREAM_POINTING_DESCRIPTOR = msg({
+	message: 'Point on this stream',
+	comment:
+		"Tooltip of the button on a watched stream that shows the viewer's cursor to the streamer and the other viewers.",
+});
+export const STOP_STREAM_POINTING_DESCRIPTOR = msg({
+	message: 'Stop pointing',
+	comment: "Tooltip of the active button on a watched stream that stops showing the viewer's cursor to others.",
+});
 export const WATCH_DESCRIPTOR = msg({
 	message: 'Watch',
 	comment: 'Compact button label on a participant tile. Joins / opens the remote screen share.',
