@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {Routes} from '@app/app/Routes';
 import {ExternalLink} from '@app/features/app/components/shared/ExternalLink';
 import type {RuntimeConfigSnapshot} from '@app/features/app/state/RuntimeConfigSnapshot';
 import styles from '@app/features/auth/flow/AuthFooter.module.css';
 import {authInstanceHost} from '@app/features/auth/flow/AuthInstanceHost';
 import {getRegistrationLegalConsentConfig} from '@app/features/auth/flow/RegistrationLegalNotice';
+import DeveloperOptions from '@app/features/devtools/state/DeveloperOptions';
 import {useAppZoomPositionerSpacing} from '@app/features/ui/hooks/useAppRemScale';
 import {usePortalHost} from '@app/features/ui/overlay/PortalHostContext';
 import KeyboardMode from '@app/features/ui/state/KeyboardMode';
@@ -111,6 +111,12 @@ const AuthLanguagePicker = observer(function AuthLanguagePicker() {
 	);
 });
 
+// The sign-in screens can show before any instance is active, so read the instance they show, not RuntimeConfig.
+function authHelpUrl(snapshot: RuntimeConfigSnapshot): string | null {
+	if (DeveloperOptions.selfHostedModeOverride || snapshot.features.self_hosted) return null;
+	return `${snapshot.marketingEndpoint}/help`;
+}
+
 export const AuthFooter = observer(function AuthFooter({
 	snapshot,
 	attached = false,
@@ -120,7 +126,7 @@ export const AuthFooter = observer(function AuthFooter({
 }) {
 	const {i18n} = useLingui();
 	const legal = useMemo(() => (snapshot === null ? null : getRegistrationLegalConsentConfig(snapshot)), [snapshot]);
-	const helpUrl = Routes.help();
+	const helpUrl = snapshot === null ? null : authHelpUrl(snapshot);
 	const instance = useMemo(() => (snapshot === null ? null : authInstanceHost(snapshot)), [snapshot]);
 	return (
 		<flx-auth-footer
