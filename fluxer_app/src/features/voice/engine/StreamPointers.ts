@@ -2,6 +2,7 @@
 
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import {safeReaction} from '@app/features/platform/utils/SafeReaction';
+import {confirmedCallRoomEngine} from '@app/features/voice/engine/fluxer_voice/FluxerVoiceCapture';
 import {Store} from '@app/features/voice/engine/Store';
 import {
 	clampStreamPointerCoordinate,
@@ -11,7 +12,6 @@ import {
 	type StreamPointerMessage,
 	StreamPointerOp,
 } from '@app/features/voice/engine/StreamPointerProtocol';
-import {isFluxerVoiceSwitchOn} from '@app/features/voice/state/FluxerVoiceSwitch';
 import StreamPointerPrefs from '@app/features/voice/state/StreamPointerPrefs';
 import type {Participant, Room, TrackPublication} from 'livekit-client';
 import {RoomEvent, Track} from 'livekit-client';
@@ -154,7 +154,7 @@ class StreamPointers extends Store {
 	}
 
 	isAvailable(): boolean {
-		return this.room !== null && !isFluxerVoiceSwitchOn();
+		return this.room !== null && confirmedCallRoomEngine()?.engine !== 'fluxerVoice';
 	}
 
 	canPointAt(owner: string): boolean {
