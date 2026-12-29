@@ -10,6 +10,7 @@ export const StreamPointerOp = Object.freeze({
 	MOVE: 2,
 	CLICK: 3,
 	LEAVE: 4,
+	BOX: 5,
 } as const);
 
 export type StreamPointerOp = (typeof StreamPointerOp)[keyof typeof StreamPointerOp];
@@ -45,12 +46,24 @@ export interface StreamPointerLeaveMessage {
 	readonly seq: number;
 }
 
+export interface StreamPointerBoxMessage {
+	readonly op: typeof StreamPointerOp.BOX;
+	readonly owner: string;
+	readonly startX: number;
+	readonly startY: number;
+	readonly x: number;
+	readonly y: number;
+	readonly done: boolean;
+	readonly seq: number;
+}
+
 export type StreamPointerMessage =
 	| StreamPointerHelloMessage
 	| StreamPointerAllowMessage
 	| StreamPointerMoveMessage
 	| StreamPointerClickMessage
-	| StreamPointerLeaveMessage;
+	| StreamPointerLeaveMessage
+	| StreamPointerBoxMessage;
 
 const TEXT_ENCODER = new TextEncoder();
 const TEXT_DECODER = new TextDecoder('utf-8', {fatal: true});
@@ -107,6 +120,19 @@ export function encodeStreamPointerMessage(message: StreamPointerMessage): Uint8
 			);
 		case StreamPointerOp.LEAVE:
 			return TEXT_ENCODER.encode(JSON.stringify({op: message.op, owner: message.owner, seq: message.seq}));
+		case StreamPointerOp.BOX:
+			return TEXT_ENCODER.encode(
+				JSON.stringify({
+					op: message.op,
+					owner: message.owner,
+					startX: roundCoordinate(message.startX),
+					startY: roundCoordinate(message.startY),
+					x: roundCoordinate(message.x),
+					y: roundCoordinate(message.y),
+					done: message.done,
+					seq: message.seq,
+				}),
+			);
 	}
 }
 
@@ -139,6 +165,17 @@ export function decodeStreamPointerMessage(payload: Uint8Array): StreamPointerMe
 			const seq = readSeq(parsed.seq);
 			if (owner === null || seq === null) return null;
 			return {op: StreamPointerOp.LEAVE, owner, seq};
+		}
+		case StreamPointerOp.BOX: {
+			const owner = readIdentity(parsed.owner);
+			const startX = readCoordinate(parsed.startX);
+			const startY = readCoordinate(parsed.startY);
+			const x = readCoordinate(parsed.x);
+			const y = readCoordinate(parsed.y);
+			const seq = readSeq(parsed.seq);
+			if (owner === null || startX === null || startY === null || x === null || y === null || seq === null) return null;
+			if (typeof parsed.done !== 'boolean') return null;
+			return {op: StreamPointerOp.BOX, owner, startX, startY, x, y, done: parsed.done, seq};
 		}
 		default:
 			return null;

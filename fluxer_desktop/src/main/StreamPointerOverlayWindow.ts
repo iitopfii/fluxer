@@ -31,6 +31,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent
 .label{flex-shrink:0;max-width:200px;margin-top:20px;padding:1px 7px;overflow:hidden;border-radius:6px;color:#fff;font-size:13px;font-weight:600;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
 .label:empty{display:none}
 .click{position:absolute;box-sizing:border-box;width:48px;height:48px;margin:-24px 0 0 -24px;border:4px solid;border-radius:50%;animation:click 700ms ease-out forwards}
+.box{position:absolute;box-sizing:border-box;border:4px solid currentColor;border-radius:4px;box-shadow:0 0 0 1px #fff,inset 0 0 0 1px #fff}
+.box::before{position:absolute;inset:0;background-color:currentColor;content:'';opacity:.12}
 @keyframes click{from{opacity:1;transform:scale(.2)}to{opacity:0;transform:scale(1.4)}}
 .reduced-motion .pointer{transition:none}
 .reduced-motion .click{animation:none}
@@ -203,7 +205,7 @@ function createOverlayWindow(source: SelectedSource, {x, y}: Electron.Rectangle)
 }
 
 function hasMarks(frame: StreamPointerOverlayFrame): boolean {
-	return frame.pointers.length > 0 || frame.clicks.length > 0;
+	return frame.pointers.length > 0 || frame.clicks.length > 0 || frame.boxes.length > 0;
 }
 
 function stopFollowing(overlay: ActiveOverlay): void {
@@ -319,8 +321,8 @@ function handleUpdate(owner: Electron.WebContents, value: unknown): void {
 	const source = selectedSources.get(owner.id)?.find((entry) => entry.id === update.sourceId);
 	if (active !== null && (active.owner !== owner || active.source !== source)) destroyOverlay('source-changed');
 	if (source === undefined) return;
-	const {pointers, clicks, reducedMotion} = update;
-	const frame: StreamPointerOverlayFrame = {pointers, clicks, reducedMotion};
+	const {pointers, clicks, boxes, reducedMotion} = update;
+	const frame: StreamPointerOverlayFrame = {pointers, clicks, boxes, reducedMotion};
 	if (active === null && !hasMarks(frame)) return;
 	const overlay = active ?? openOverlay(owner, source, frame);
 	if (overlay === null) return;

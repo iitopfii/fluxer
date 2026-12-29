@@ -11,6 +11,7 @@ import ActiveScreenShareSource from '@app/features/voice/state/ActiveScreenShare
 import StreamPointerPrefs from '@app/features/voice/state/StreamPointerPrefs';
 import {parseVoiceParticipantIdentity} from '@app/features/voice/utils/VoiceParticipantIdentity';
 import {
+	STREAM_POINTER_OVERLAY_MAX_BOXES,
 	STREAM_POINTER_OVERLAY_MAX_CLICKS,
 	STREAM_POINTER_OVERLAY_MAX_LABEL_LENGTH,
 	STREAM_POINTER_OVERLAY_MAX_POINTERS,
@@ -53,6 +54,14 @@ function toOverlayUpdate(
 			id: String(id),
 			x,
 			y,
+			hue: pointerHue(identity),
+		})),
+		boxes: snapshot.boxes.slice(-STREAM_POINTER_OVERLAY_MAX_BOXES).map(({identity, startX, startY, x, y}) => ({
+			id: identity,
+			x: Math.min(startX, x),
+			y: Math.min(startY, y),
+			width: Math.abs(x - startX),
+			height: Math.abs(y - startY),
 			hue: pointerHue(identity),
 		})),
 		reducedMotion: document.documentElement.classList.contains('reduced-motion'),

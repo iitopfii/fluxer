@@ -17,6 +17,7 @@
 	cursor: crosshair;
 	pointer-events: auto;
 	touch-action: none;
+	user-select: none;
 }
 
 .pointer {
@@ -50,6 +51,25 @@
 	line-height: 1.4;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+.box {
+	position: absolute;
+	box-sizing: border-box;
+	border: 0.1875rem solid currentColor;
+	border-radius: 0.25rem;
+	box-shadow:
+		0 0 0 0.0625rem #fff,
+		inset 0 0 0 0.0625rem #fff;
+	pointer-events: none;
+}
+
+.box::before {
+	position: absolute;
+	inset: 0;
+	background-color: currentColor;
+	content: '';
+	opacity: 0.12;
 }
 
 .click {

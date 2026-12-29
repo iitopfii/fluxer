@@ -10,6 +10,7 @@ export const STREAM_POINTER_OVERLAY_CHANNELS = Object.freeze({
 
 export const STREAM_POINTER_OVERLAY_MAX_POINTERS = 64;
 export const STREAM_POINTER_OVERLAY_MAX_CLICKS = 128;
+export const STREAM_POINTER_OVERLAY_MAX_BOXES = 64;
 export const STREAM_POINTER_OVERLAY_MAX_LABEL_LENGTH = 64;
 const STREAM_POINTER_OVERLAY_MAX_ID_LENGTH = 128;
 const STREAM_POINTER_OVERLAY_MAX_SOURCE_ID_LENGTH = 256;
@@ -29,9 +30,15 @@ export interface StreamPointerOverlayClick {
 	readonly hue: number;
 }
 
+export interface StreamPointerOverlayBox extends StreamPointerOverlayClick {
+	readonly width: number;
+	readonly height: number;
+}
+
 export interface StreamPointerOverlayFrame {
 	readonly pointers: ReadonlyArray<StreamPointerOverlayPointer>;
 	readonly clicks: ReadonlyArray<StreamPointerOverlayClick>;
+	readonly boxes: ReadonlyArray<StreamPointerOverlayBox>;
 	readonly reducedMotion: boolean;
 }
 
@@ -66,6 +73,14 @@ function parsePointer(value: unknown): StreamPointerOverlayPointer | null {
 	return {...mark, label: value.label};
 }
 
+function parseBox(value: unknown): StreamPointerOverlayBox | null {
+	const mark = parseClick(value);
+	if (mark === null || !isRecord(value)) return null;
+	const {width, height} = value;
+	if (!isFraction(width) || !isFraction(height)) return null;
+	return {...mark, width, height};
+}
+
 function parseList<T>(value: unknown, limit: number, parse: (entry: unknown) => T | null): Array<T> | null {
 	if (!Array.isArray(value) || value.length > limit) return null;
 	const parsed: Array<T> = [];
@@ -83,6 +98,7 @@ export function parseStreamPointerOverlayUpdate(value: unknown): StreamPointerOv
 	if (!isBoundedString(sourceId, STREAM_POINTER_OVERLAY_MAX_SOURCE_ID_LENGTH)) return null;
 	const pointers = parseList(value.pointers, STREAM_POINTER_OVERLAY_MAX_POINTERS, parsePointer);
 	const clicks = parseList(value.clicks, STREAM_POINTER_OVERLAY_MAX_CLICKS, parseClick);
-	if (pointers === null || clicks === null) return null;
-	return {sourceId, pointers, clicks, reducedMotion: reducedMotion === true};
+	const boxes = parseList(value.boxes, STREAM_POINTER_OVERLAY_MAX_BOXES, parseBox);
+	if (pointers === null || clicks === null || boxes === null) return null;
+	return {sourceId, pointers, clicks, boxes, reducedMotion: reducedMotion === true};
 }

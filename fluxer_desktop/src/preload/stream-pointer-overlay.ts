@@ -2,6 +2,7 @@
 
 import {
 	STREAM_POINTER_OVERLAY_CHANNELS,
+	type StreamPointerOverlayBox,
 	type StreamPointerOverlayClick,
 	type StreamPointerOverlayFrame,
 	type StreamPointerOverlayPointer,
@@ -13,6 +14,7 @@ const ARROW_PATH = 'M1 1l6 16 2.5-6.5L16 8z';
 
 const pointers = new Map<string, HTMLElement>();
 const clicks = new Map<string, HTMLElement>();
+const boxes = new Map<string, HTMLElement>();
 
 function markColor(mark: StreamPointerOverlayClick): string {
 	return `hsl(${mark.hue} 80% 42%)`;
@@ -63,6 +65,19 @@ function drawClick(element: HTMLElement, click: StreamPointerOverlayClick): void
 	placeMark(element, click);
 }
 
+function createBox(): HTMLElement {
+	const element = document.createElement('div');
+	element.className = 'box';
+	return element;
+}
+
+function drawBox(element: HTMLElement, box: StreamPointerOverlayBox): void {
+	element.style.color = markColor(box);
+	element.style.width = `${box.width * 100}%`;
+	element.style.height = `${box.height * 100}%`;
+	placeMark(element, box);
+}
+
 function syncMarks<T extends StreamPointerOverlayClick>(
 	elements: Map<string, HTMLElement>,
 	marks: ReadonlyArray<T>,
@@ -87,6 +102,7 @@ function syncMarks<T extends StreamPointerOverlayClick>(
 
 ipcRenderer.on(STREAM_POINTER_OVERLAY_CHANNELS.frame, (_event, frame: StreamPointerOverlayFrame) => {
 	document.documentElement.classList.toggle('reduced-motion', frame.reducedMotion);
+	syncMarks(boxes, frame.boxes, createBox, drawBox);
 	syncMarks(clicks, frame.clicks, createClick, drawClick);
 	syncMarks(pointers, frame.pointers, createPointer, drawPointer);
 });

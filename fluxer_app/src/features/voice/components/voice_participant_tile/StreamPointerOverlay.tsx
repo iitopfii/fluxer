@@ -71,6 +71,15 @@ function useStreamContentBox(
 	return box;
 }
 
+const BOX_MIN_DRAG_PX = 6;
+
+interface DragState {
+	readonly pointerId: number;
+	readonly clientX: number;
+	readonly clientY: number;
+	readonly drawing: boolean;
+}
+
 function percent(value: number): string {
 	return `${value * 100}%`;
 }
@@ -90,12 +99,17 @@ export const StreamPointerOverlay = observer(function StreamPointerOverlay({
 }: StreamPointerOverlayProps) {
 	const rootRef = useRef<HTMLDivElement | null>(null);
 	const touchRef = useRef(false);
+	const dragRef = useRef<DragState | null>(null);
+	const skipClickRef = useRef(false);
 	const box = useStreamContentBox(rootRef, videoRef, mediaKey);
 	const getSnapshot = useCallback(() => StreamPointers.getPointerSnapshot(owner), [owner]);
 	const snapshot = useSyncExternalStore(StreamPointers.subscribeSnapshots, getSnapshot, getSnapshot);
 	useEffect(() => {
 		if (!active) return;
-		return () => StreamPointers.leave();
+		return () => {
+			dragRef.current = null;
+			StreamPointers.leave();
+		};
 	}, [active, owner]);
 	const withPosition = (event: React.MouseEvent<HTMLDivElement>, run: (x: number, y: number) => void): void => {
 		const rect = event.currentTarget.getBoundingClientRect();
@@ -103,11 +117,42 @@ export const StreamPointerOverlay = observer(function StreamPointerOverlay({
 		run((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
 	};
 	const handleMove = (event: React.PointerEvent<HTMLDivElement>): void => {
-		withPosition(event, (x, y) => StreamPointers.move(x, y));
+		const drag = dragRef.current;
+		if (drag === null || drag.pointerId !== event.pointerId) {
+			withPosition(event, (x, y) => StreamPointers.move(x, y));
+			return;
+		}
+		const distance = Math.hypot(event.clientX - drag.clientX, event.clientY - drag.clientY);
+		if (!drag.drawing && distance < BOX_MIN_DRAG_PX) return;
+		if (!drag.drawing) dragRef.current = {...drag, drawing: true};
+		const rect = event.currentTarget.getBoundingClientRect();
+		withPosition(event, (x, y) => {
+			const startX = (drag.clientX - rect.left) / rect.width;
+			const startY = (drag.clientY - rect.top) / rect.height;
+			StreamPointers.drawBox(startX, startY, x, y);
+		});
 	};
 	const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
 		event.stopPropagation();
 		touchRef.current = event.pointerType === 'touch';
+		skipClickRef.current = false;
+		// A finger has no hover, so dragging it keeps moving the pointer.
+		if (touchRef.current || event.button !== 0) return;
+		const {pointerId, clientX, clientY} = event;
+		dragRef.current = {pointerId, clientX, clientY, drawing: false};
+		event.currentTarget.setPointerCapture(pointerId);
+	};
+	const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>): void => {
+		const drag = dragRef.current;
+		if (drag === null || drag.pointerId !== event.pointerId) return;
+		dragRef.current = null;
+		if (!drag.drawing) return;
+		skipClickRef.current = true;
+		StreamPointers.finishBox();
+	};
+	const handlePointerCancel = (): void => {
+		dragRef.current = null;
+		StreamPointers.leave();
 	};
 	const handleContextMenu = (event: React.MouseEvent<HTMLDivElement>): void => {
 		if (!touchRef.current) return;
@@ -116,6 +161,10 @@ export const StreamPointerOverlay = observer(function StreamPointerOverlay({
 	};
 	const handleClick = (event: React.MouseEvent<HTMLDivElement>): void => {
 		event.stopPropagation();
+		if (skipClickRef.current) {
+			skipClickRef.current = false;
+			return;
+		}
 		withPosition(event, (x, y) => StreamPointers.click(x, y));
 	};
 	return (
@@ -128,11 +177,27 @@ export const StreamPointerOverlay = observer(function StreamPointerOverlay({
 					style={{left: box.left, top: box.top, width: box.width, height: box.height}}
 					onPointerDown={active ? handlePointerDown : undefined}
 					onPointerMove={active ? handleMove : undefined}
+					onPointerUp={active ? handlePointerUp : undefined}
+					onPointerCancel={active ? handlePointerCancel : undefined}
 					onPointerLeave={active ? () => StreamPointers.leave() : undefined}
 					onClick={active ? handleClick : undefined}
 					onContextMenu={active ? handleContextMenu : undefined}
 					data-flx="voice.voice-participant-tile.stream-pointer-overlay.surface"
 				>
+					{snapshot.boxes.map((box) => (
+						<div
+							key={box.identity}
+							className={styles.box}
+							style={{
+								left: percent(Math.min(box.startX, box.x)),
+								top: percent(Math.min(box.startY, box.y)),
+								width: percent(Math.abs(box.x - box.startX)),
+								height: percent(Math.abs(box.y - box.startY)),
+								color: pointerColor(box.identity),
+							}}
+							data-flx="voice.voice-participant-tile.stream-pointer-overlay.box"
+						/>
+					))}
 					{snapshot.clicks.map((click) => (
 						<div
 							key={click.id}
