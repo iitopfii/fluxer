@@ -29,10 +29,13 @@ WORKDIR /src
 ENV CARGO_BUILD_JOBS=6 RAYON_NUM_THREADS=6 CARGO_TARGET_DIR=/tmp/target
 RUN cargo build --release --locked -p fluxer-ci --no-default-features
 RUN ELECTRON_SKIP_BINARY_DOWNLOAD=1 pnpm install --frozen-lockfile --filter 'fluxer_app...'
+ENV FLUXER_CI_BIN=/tmp/target/release/fluxer-ci NODE_ENV=production
+# The slow parts are separate steps, so a build that runs out of time goes on from the last finished one.
+RUN pnpm --filter fluxer_app wasm:codegen
 ARG FLUXER_VERSION
-RUN FLUXER_CI_BIN=/tmp/target/release/fluxer-ci NODE_ENV=production BUILD_VERSION=${FLUXER_VERSION} \
-    FLUXER_SELF_HOSTED=true PUBLIC_ASSET_BASE_URL= BUNDLE_LOCAL_ASSETS=true pnpm --filter fluxer_app build \
-    && PRECOMPRESS_JOBS=6 sh fluxer_app_proxy/scripts/precompress_assets.sh /src/fluxer_app/dist
+RUN BUILD_VERSION=${FLUXER_VERSION} FLUXER_SELF_HOSTED=true PUBLIC_ASSET_BASE_URL= BUNDLE_LOCAL_ASSETS=true \
+    pnpm --filter fluxer_app build
+RUN PRECOMPRESS_JOBS=6 sh fluxer_app_proxy/scripts/precompress_assets.sh /src/fluxer_app/dist
 
 FROM ghcr.io/fluxerapp/fluxer:${FLUXER_VERSION}
 USER 0:0

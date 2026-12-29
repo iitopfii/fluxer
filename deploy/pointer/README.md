@@ -7,6 +7,9 @@ This fork lets viewers point on a shared screen. These files run it for a team.
 `Dockerfile` puts this fork's web app on the official server image. Build it anywhere with BuildKit and run it like the
 official image. Open port 7881 on TCP for calls, and port 7882 on UDP too when you can.
 
+A build host with a time limit may need more than one try. The slow steps are cached one by one, so build again without
+pushing in between, and it goes on from the last finished step.
+
 After you merge a newer upstream release, set `FLUXER_VERSION` to that release and build again.
 
 ## Windows app
