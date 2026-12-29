@@ -2,6 +2,7 @@
 
 import {X509Certificate} from 'node:crypto';
 import {getLaunchInstanceEndpointOverride} from '@electron/common/DesktopConfig';
+import {DEFAULT_INSTANCE_ENDPOINT} from '@electron/common/DesktopEdition';
 import {errorMessage} from '@electron/common/ErrorMessage';
 import {createChildLogger} from '@electron/common/Logger';
 import {
@@ -352,7 +353,7 @@ async function restoreRememberedRuntimePlanAt(
 }
 
 export function desktopRuntimeInitialInput(): string | null {
-	return getLaunchInstanceEndpointOverride();
+	return getLaunchInstanceEndpointOverride() ?? DEFAULT_INSTANCE_ENDPOINT;
 }
 
 async function fetchRuntimePlan(

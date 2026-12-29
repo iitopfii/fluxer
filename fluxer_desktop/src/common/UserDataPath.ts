@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {BUILD_CHANNEL, type BuildChannel} from '@electron/common/BuildChannel';
+import {IS_POINTER_EDITION} from '@electron/common/DesktopEdition';
 import {IS_OFFLINE_BUILD} from '@electron/common/OfflineBuild';
 import {getPortableDataRoot} from '@electron/main/LaunchOptions';
 import {app} from 'electron';
@@ -76,9 +77,8 @@ function resolveUserDataPaths(channel: BuildChannel): {
 	base: string;
 	portable: boolean;
 } {
-	const directoryName = IS_OFFLINE_BUILD
-		? `${channelStorageDirectoryMap[channel]}-distro`
-		: channelStorageDirectoryMap[channel];
+	const channelDirectoryName = IS_POINTER_EDITION ? 'fluxerpointer' : channelStorageDirectoryMap[channel];
+	const directoryName = IS_OFFLINE_BUILD ? `${channelDirectoryName}-distro` : channelDirectoryName;
 	const portable = detectPortableMode();
 	if (portable) {
 		const base = path.join(getPortableBasePath(), directoryName);
