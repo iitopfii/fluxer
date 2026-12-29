@@ -111,12 +111,6 @@ const AuthLanguagePicker = observer(function AuthLanguagePicker() {
 	);
 });
 
-// The sign-in screens can show before any instance is active, so read the instance they show, not RuntimeConfig.
-function authHelpUrl(snapshot: RuntimeConfigSnapshot): string | null {
-	if (DeveloperOptions.selfHostedModeOverride || snapshot.features.self_hosted) return null;
-	return `${snapshot.marketingEndpoint}/help`;
-}
-
 export const AuthFooter = observer(function AuthFooter({
 	snapshot,
 	attached = false,
@@ -126,7 +120,10 @@ export const AuthFooter = observer(function AuthFooter({
 }) {
 	const {i18n} = useLingui();
 	const legal = useMemo(() => (snapshot === null ? null : getRegistrationLegalConsentConfig(snapshot)), [snapshot]);
-	const helpUrl = snapshot === null ? null : authHelpUrl(snapshot);
+	const helpUrl =
+		snapshot === null || DeveloperOptions.selfHostedModeOverride || snapshot.features.self_hosted
+			? null
+			: `${snapshot.marketingEndpoint}/help`;
 	const instance = useMemo(() => (snapshot === null ? null : authInstanceHost(snapshot)), [snapshot]);
 	return (
 		<flx-auth-footer

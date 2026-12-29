@@ -2,6 +2,7 @@
 
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import {safeReaction} from '@app/features/platform/utils/SafeReaction';
+import {type Participant, type Room, RoomEvent, Track, type TrackPublication} from '@app/features/voice/call/CallModel';
 import {confirmedCallRoomEngine} from '@app/features/voice/engine/fluxer_voice/FluxerVoiceCapture';
 import {Store} from '@app/features/voice/engine/Store';
 import {
@@ -13,8 +14,6 @@ import {
 	StreamPointerOp,
 } from '@app/features/voice/engine/StreamPointerProtocol';
 import StreamPointerPrefs from '@app/features/voice/state/StreamPointerPrefs';
-import type {Participant, Room, TrackPublication} from 'livekit-client';
-import {RoomEvent, Track} from 'livekit-client';
 
 const logger = new Logger('StreamPointers');
 

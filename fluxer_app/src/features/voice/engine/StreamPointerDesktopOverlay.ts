@@ -4,6 +4,7 @@ import {safeReaction} from '@app/features/platform/utils/SafeReaction';
 import {getElectronAPI} from '@app/features/ui/utils/NativeUtils';
 import Users from '@app/features/user/state/Users';
 import * as NicknameUtils from '@app/features/user/utils/NicknameUtils';
+import type {Room} from '@app/features/voice/call/CallModel';
 import {streamPointerHue} from '@app/features/voice/engine/StreamPointerProtocol';
 import StreamPointers, {type StreamPointerSnapshot} from '@app/features/voice/engine/StreamPointers';
 import ActiveScreenShareSource from '@app/features/voice/state/ActiveScreenShareSource';
@@ -15,7 +16,6 @@ import {
 	STREAM_POINTER_OVERLAY_MAX_POINTERS,
 	type StreamPointerOverlayUpdate,
 } from '@fluxer/desktop_ipc/src/StreamPointerOverlayContract';
-import type {Room} from 'livekit-client';
 
 interface StreamPointerDesktopOverlayContext {
 	readonly guildId: string | null;
