@@ -6,9 +6,10 @@
 
 set -euo pipefail
 
-: "${BUILD_VERSION:?set it to the server release, such as 2026.1229.53243}"
+: "${BUILD_VERSION:?set it to a version above the last one, from the UTC time, such as 2026.1229.161000}"
 : "${FLUXER_DEFAULT_INSTANCE:?set it to the address of your server, such as https://chat.example.com}"
-export BUILD_VERSION FLUXER_DEFAULT_INSTANCE
+: "${FLUXER_RELEASES_URL:?set it to the page with your releases, such as https://github.com/you/fluxer/releases}"
+export BUILD_VERSION FLUXER_DEFAULT_INSTANCE FLUXER_RELEASES_URL
 export CI=1 NODE_ENV=production BUILD_CHANNEL=stable FLUXER_OFFLINE=1 FLUXER_POINTER_EDITION=1 FLUXER_SKIP_NATIVE=true
 
 addons=(app-store gateway-socket hardware-encoder platform-info webauthn win-clipboard win-game-capture

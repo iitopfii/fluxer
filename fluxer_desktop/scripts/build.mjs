@@ -84,6 +84,7 @@ const offlineBuild = process.env.FLUXER_OFFLINE === '1' || process.env.FLUXER_OF
 const packageLaunchCommand = process.env.FLUXER_LAUNCH_COMMAND || '';
 const pointerEdition = process.env.FLUXER_POINTER_EDITION === '1';
 const defaultInstance = process.env.FLUXER_DEFAULT_INSTANCE || '';
+const releasesUrl = process.env.FLUXER_RELEASES_URL || '';
 function buildInfoDefines() {
 	return {
 		[BUILD_CHANNEL_DEFINE]: JSON.stringify(buildChannel),
@@ -93,6 +94,7 @@ function buildInfoDefines() {
 		'process.env.FLUXER_LAUNCH_COMMAND': JSON.stringify(packageLaunchCommand),
 		'process.env.FLUXER_POINTER_EDITION': JSON.stringify(pointerEdition ? '1' : ''),
 		'process.env.FLUXER_DEFAULT_INSTANCE': JSON.stringify(defaultInstance),
+		'process.env.FLUXER_RELEASES_URL': JSON.stringify(releasesUrl),
 	};
 }
 const electronExternals = [

@@ -8,7 +8,7 @@ import {
 	RELEASE_RENDERER_MEMORY_CHANNEL,
 	WINDOW_SHOWN_CHANGE_CHANNEL,
 } from '@electron/common/Constants';
-import {IS_OFFLINE_BUILD} from '@electron/common/OfflineBuild';
+import {HAS_DESKTOP_UPDATES} from '@electron/common/OfflineBuild';
 import type {
 	AppMetricsSnapshot,
 	ClipboardWriteFileOptions,
@@ -511,7 +511,7 @@ const api: ElectronAPI = {
 	buildChannel: BUILD_CHANNEL,
 	localDevelopmentInstanceUrl: LOCAL_DEVELOPMENT_INSTANCE_URL,
 	capabilities: desktopCapabilities,
-	offlineBuild: IS_OFFLINE_BUILD,
+	offlineBuild: !HAS_DESKTOP_UPDATES,
 	...createDesktopStoragePreloadAPI(ipcRenderer),
 	...createLocalAppPreloadAPI(ipcRenderer),
 	...createBrowserHandoffPreloadAPI(ipcRenderer),

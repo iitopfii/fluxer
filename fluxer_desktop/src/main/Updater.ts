@@ -1,6 +1,7 @@
 import {isRecord} from '@fluxer/record_utils/src/RecordGuards';
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import {POINTER_RELEASES_URL} from '@electron/common/DesktopEdition';
 import {errorMessage as getErrorMessage} from '@electron/common/ErrorMessage';
 import {checkDesktopUpdateNow} from '@electron/main/DesktopUpdateGate';
 import {compareShellVersions} from '@electron/main/ModuleVersion';
@@ -189,7 +190,7 @@ function registerManualUpdater(getMainWindow: () => BrowserWindow | null, plan: 
 
 export function registerUpdater(getMainWindow: () => BrowserWindow | null) {
 	const plan = resolveShellUpdatePlan();
-	if (plan.capability === ShellUpdateCapability.SELF_UPDATE) {
+	if (POINTER_RELEASES_URL !== null || plan.capability === ShellUpdateCapability.SELF_UPDATE) {
 		registerSelfUpdater(getMainWindow);
 		return;
 	}

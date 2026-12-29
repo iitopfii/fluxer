@@ -4,8 +4,10 @@ import {randomUUID} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {getDesktopWindowBehaviorSettings} from '@electron/common/DesktopConfig';
+import {POINTER_RELEASES_URL} from '@electron/common/DesktopEdition';
 import {DESKTOP_APP_NAME} from '@electron/common/DesktopIdentity';
 import {errorMessage} from '@electron/common/ErrorMessage';
+import {HAS_DESKTOP_UPDATES} from '@electron/common/OfflineBuild';
 import {configureUserDataPath} from '@electron/common/UserDataPath';
 import {isAccountEngineAvailable} from '@electron/main/AccountEngineHost';
 import {startAccountEngine, stopAccountEngine} from '@electron/main/AccountEngineIpc';
@@ -119,6 +121,7 @@ import {
 	registerNativeHardwareEncoderHandlers,
 } from '@electron/main/NativeHardwareEncoder';
 import {type NativeModulePreflightResult, runNativeModulePreflight} from '@electron/main/NativeModulePreflight';
+import {armPointerUpdate} from '@electron/main/PointerUpdate';
 import {isPrivilegedRendererDocumentSender} from '@electron/main/PrivilegedRendererDocuments';
 import {settleShutdownCleanups} from '@electron/main/ShutdownCleanup';
 import {cleanupLinuxChromiumSpellcheckDictionaries} from '@electron/main/Spellcheck';
@@ -923,8 +926,11 @@ export async function startMainApp(
 export {readBootSession};
 
 export async function finishMainAppStartup(): Promise<void> {
-	if (process.env.FLUXER_OFFLINE !== '1' && !shouldDisableModuleUpdatesForLaunch()) {
+	if (HAS_DESKTOP_UPDATES && !shouldDisableModuleUpdatesForLaunch()) {
 		runStartupPhase('updater', () => registerUpdater(getMainWindow));
+		if (POINTER_RELEASES_URL !== null) {
+			armPointerUpdate(POINTER_RELEASES_URL, () => getMainWindow()?.isVisible() ?? false);
+		}
 	}
 	await new Promise<void>((resolve) => setImmediate(resolve));
 	await new Promise<void>((resolve) => onMainWindowReady(resolve));
