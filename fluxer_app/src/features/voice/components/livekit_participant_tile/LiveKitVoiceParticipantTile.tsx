@@ -1055,7 +1055,7 @@ const VoiceParticipantTileInner = observer(function VoiceParticipantTileInner({
 					data-source={sourceAttr}
 					data-tile-presentation={presentation}
 					onContextMenu={handleContextMenu}
-					onClick={isInsideTilePopout ? undefined : handleTileClick}
+					onClick={isInsideTilePopout || isPointingOnStream ? undefined : handleTileClick}
 					onKeyDown={isInsideTilePopout ? undefined : handleTileKeyDown}
 					onLongPress={() => {
 						if (isMobileExperience && participantUser) setBottomSheetOpen(true);
